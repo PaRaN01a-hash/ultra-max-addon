@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+**/node_modules
+**/*.log
+**/*.bak
+**/backups
+data/*
+!data/.gitkeep
+!data/configs.json
+!data/shares.json

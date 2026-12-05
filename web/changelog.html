@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<!-- ULTRAMAX STICKY NATIVE MODE START -->
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var queryNative = params.get('native') === '1';
+  var storedNative = false;
+
+  try {
+    storedNative =
+      sessionStorage.getItem('ultramax_native_app') === '1';
+  } catch (error) {}
+
+  if (queryNative) {
+    try {
+      sessionStorage.setItem('ultramax_native_app', '1');
+    } catch (error) {}
+  }
+
+  var isNative = queryNative || storedNative;
+
+  if (!isNative) return;
+
+  document.documentElement.classList.add('native-app');
+
+  if (!queryNative) {
+    try {
+      var currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.set('native', '1');
+
+      history.replaceState(
+        history.state,
+        document.title,
+        currentUrl.pathname +
+          currentUrl.search +
+          currentUrl.hash
+      );
+    } catch (error) {}
+  }
+
+  function preserveNativeMode() {
+    document.querySelectorAll('a[href]').forEach(function (link) {
+      var rawHref = link.getAttribute('href');
+
+      if (
+        !rawHref ||
+        rawHref === '#' ||
+        rawHref.startsWith('javascript:') ||
+        rawHref.startsWith('mailto:') ||
+        rawHref.startsWith('tel:')
+      ) {
+        return;
+      }
+
+      try {
+        var url = new URL(rawHref, location.origin);
+
+        if (url.origin !== location.origin) return;
+
+        url.searchParams.set('native', '1');
+
+        link.setAttribute(
+          'href',
+          url.pathname + url.search + url.hash
+        );
+      } catch (error) {}
+    });
+
+    document.querySelectorAll('form').forEach(function (form) {
+      var method =
+        (form.getAttribute('method') || 'get').toLowerCase();
+
+      if (method !== 'get') return;
+
+      if (!form.querySelector('input[name="native"]')) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'native';
+        input.value = '1';
+        form.appendChild(input);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener(
+      'DOMContentLoaded',
+      preserveNativeMode
+    );
+  } else {
+    preserveNativeMode();
+  }
+
+  var observer = new MutationObserver(function () {
+    preserveNativeMode();
+  });
+
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
+<!-- ULTRAMAX STICKY NATIVE MODE END -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Changelog — Ultra MAX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/nav.css?v=20260922-nav3">
+<style>
+  :root {
+    --bg:#080810; --bg2:#0f0f1e; --card:#12121f; --border:#1e1e36; --border2:#2a2a45;
+    --violet:#7B2FFF; --violet2:#9B5FFF; --coral:#FF3D5A; --amber:#ffb800;
+    --green:#00d2a0; --teal:#00d2a0;
+    --text:#e0e0f0; --muted:#7070a0;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+  #particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .particle{position:absolute;border-radius:50%;animation:floatUp linear infinite;}
+  @keyframes floatUp{0%{transform:translateY(0) translateX(0);opacity:0;}10%{opacity:1;}90%{opacity:.6;}100%{transform:translateY(-100vh) translateX(var(--dx));opacity:0;}}
+  #cursorGlow{position:fixed;pointer-events:none;z-index:1;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(123,47,255,0.08) 0%,transparent 70%);transform:translate(-50%,-50%);mix-blend-mode:screen;}
+
+  .changelog-page-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 32px;border-bottom:1px solid var(--border);background:rgba(8,8,16,0.92);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:0.08em;color:#fff;text-decoration:none;}
+  .logo span{background:linear-gradient(135deg,var(--violet),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .nav-back{font-size:13px;color:var(--muted);text-decoration:none;transition:color .2s;}
+  .nav-back:hover{color:var(--text);}
+
+  .hero{text-align:center;padding:80px 24px 52px;max-width:680px;margin:0 auto;position:relative;z-index:2;}
+  .hero-orb{position:absolute;top:0;left:50%;transform:translateX(-50%);width:600px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(123,47,255,0.14) 0%,transparent 70%);filter:blur(60px);pointer-events:none;animation:orbPulse 7s ease-in-out infinite;}
+  @keyframes orbPulse{0%,100%{opacity:.7;}50%{opacity:1;}}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(123,47,255,.08);border:1px solid rgba(123,47,255,.2);color:var(--violet2);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:7px 16px;border-radius:100px;margin-bottom:20px;}
+  .hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--violet2);animation:blink 2s ease-in-out infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+  .hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,9vw,6rem);letter-spacing:.04em;line-height:.88;margin-bottom:16px;color:#fff;}
+  .hero h1 span:last-child{background:linear-gradient(135deg,var(--violet),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;}
+  .hero p{font-size:15px;color:var(--muted);line-height:1.7;}
+
+  .main{max-width:780px;margin:0 auto;padding:36px 24px 80px;position:relative;z-index:2;}
+
+  /* Timeline */
+  .timeline{display:flex;flex-direction:column;gap:0;}
+
+  .version-block{display:flex;gap:0;position:relative;}
+  .version-block::before{content:'';position:absolute;left:119px;top:32px;bottom:-1px;width:1px;background:var(--border2);z-index:0;}
+  .version-block:last-child::before{display:none;}
+
+  .version-left{width:120px;flex-shrink:0;padding:24px 20px 24px 0;text-align:right;}
+  .version-num{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.06em;color:var(--violet2);}
+  .version-date{font-size:11px;color:var(--muted);margin-top:3px;}
+
+  .version-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:28px;position:relative;z-index:1;}
+  .dot-major{background:var(--violet2);box-shadow:0 0 12px rgba(155,95,255,.5);}
+  .dot-minor{background:var(--border2);border:2px solid var(--muted);}
+  .dot-latest{background:var(--green);box-shadow:0 0 12px rgba(0,210,160,.5);}
+
+  .version-content{flex:1;padding:16px 0 32px 20px;background:rgba(255,255,255,.01);border-radius:0 16px 16px 0;}
+  .version-title{font-weight:700;font-size:16px;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .version-sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+
+  .badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:100px;}
+  .badge-latest{background:rgba(0,210,160,.15);color:var(--green);border:1px solid rgba(0,210,160,.3);}
+  .badge-major{background:rgba(123,47,255,.15);color:var(--violet2);border:1px solid rgba(123,47,255,.3);}
+  .badge-minor{background:rgba(112,112,160,.1);color:var(--muted);border:1px solid var(--border2);}
+
+  .changes{display:flex;flex-direction:column;gap:6px;}
+  .change{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--muted);line-height:1.6;}
+  .change-icon{flex-shrink:0;font-size:13px;margin-top:1px;}
+  .change strong{color:var(--text);}
+
+  .section-divider{height:1px;background:var(--border);margin:8px 0 16px;}
+
+  @media(max-width:600px){
+    .changelog-page-nav{padding:14px 16px;}
+    .hero{padding:36px 16px 24px;}
+    .main{padding:24px 14px 60px;}
+    .version-left{width:80px;}
+    .version-block::before{left:79px;}
+    .version-num{font-size:.95rem;}
+  }
+</style>
+<script defer src="https://umami-maxbase.duckdns.org/script.js" data-website-id="57e5e9f9-98bb-46cb-bd46-9b2a299e1af3"></script>
+<link rel="stylesheet" href="/app-v2-global.css?v=20260922-global2">
+</head>
+<body>
+<div id="particles"></div>
+<div id="cursorGlow"></div>
+
+<nav class="changelog-page-nav">
+  <a href="/" id="changelogLogoLink" class="logo">ULTRA <span>MAX</span></a>
+  <a href="/" id="changelogBackLink" class="nav-back" data-i18n="changelog.backToHome">← Back to home</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-badge" data-i18n="changelog.heroBadge">📋 Changelog</div>
+  <h1><span data-i18n="changelog.heroTitleLine1">WHAT'S</span><br><span data-i18n="changelog.heroTitleLine2">NEW</span></h1>
+  <p data-i18n="changelog.heroSub">Every update, improvement and new feature — tracked from the beginning.</p>
+</div>
+
+<div class="main">
+  <div class="changelog-tabs" style="display:flex;gap:10px;margin-bottom:24px;">
+    <button id="tabBtnUltramax" onclick="switchChangelogTab('ultramax')" style="padding:10px 20px;border-radius:10px;border:1px solid var(--border2);background:var(--accent,#7B2FFF);color:#fff;font-weight:700;font-size:13px;cursor:pointer;">Ultra MAX</button>
+    <button id="tabBtnApp" onclick="switchChangelogTab('app')" style="padding:10px 20px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;" data-i18n="changelog.tabs.app">Android App</button>
+  </div>
+
+  <div id="ultramaxTab">
+  <div class="timeline">
+
+
+    <!-- v8.1.4 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v8.1.4</div>
+        <div class="version-date">Sep 2026</div>
+        <div class="version-dot dot-latest"></div>
+      </div>
+      <div class="version-content">
+        <div class="version-title">
+          <span>Ultra MAX v8.1.4</span>
+          <span class="badge badge-latest">LATEST</span>
+        </div>
+        <div class="version-sub">Smarter catalogue filtering, better control over newly aired episodes, and a faster route into the parts of Ultra MAX you use most.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🔎</span><span><strong>Stream Availability Filter (Beta)</strong> — optionally hide movies only after every configured stream source has successfully answered with no playable result. Unknown titles stay visible while the cache warms, and partial source failures fail open instead of hiding content.</span></div>
+          <div class="change"><span class="change-icon">⏱️</span><span><strong>Episode Release Delay</strong> — add an optional post-air safety buffer so newly aired episodes can stay hidden for a configurable number of hours before Nuvio treats them as released.</span></div>
+          <div class="change"><span class="change-icon">👁️</span><span><strong>Per-profile watched filtering</strong> — Hide Watched continues to use connected Trakt/Simkl history and respects profile-specific tracker connections, while shared settings can still be pushed across profiles.</span></div>
+          <div class="change"><span class="change-icon">🛡️</span><span><strong>Conservative stream checks</strong> — support/config links no longer count as playable streams, negative checks are cached briefly, positive checks longer, and catalogue requests remain bounded to avoid hammering stream providers.</span></div>
+          <div class="change"><span class="change-icon">📱</span><span><strong>Android app shortcuts</strong> — long-press the Ultra MAX app icon for quick access to New setup, Load token, Nuvio account, Avatars and Ultra Play.</span></div>
+          <div class="change"><span class="change-icon">🗃️</span><span><strong>Optional TVDB provider</strong> — TVDB can now be added alongside TMDB and MDBList during setup when a user has their own TVDB credentials. It remains completely optional.</span></div>
+          <div class="change"><span class="change-icon">🎞️</span><span><strong>Pictorium poster integration</strong> — optional Pictorium support adds enhanced poster artwork with configurable badges, rankings, ratings, quality and network overlays, private-instance support, live previews and fine-grained sizing/position controls.</span></div>
+          <div class="change"><span class="change-icon">✏️</span><span><strong>Custom search names</strong> — search and discovery rows can use clearer custom display names instead of forcing the provider's original title everywhere.</span></div>
+          <div class="change"><span class="change-icon">🎯</span><span><strong>Exact-title search fallback</strong> — title matching has been hardened so shows with reused names, including Big Brother, can resolve the intended series more reliably.</span></div>
+          <div class="change"><span class="change-icon">💾</span><span><strong>Setup resume reliability</strong> — Continue Setup now restores more of the saved setup state, including remembered provider details and connection choices, instead of quietly forgetting half the form like a particularly unhelpful goldfish.</span></div>
+          <div class="change"><span class="change-icon">💬</span><span><strong>Official Discord community</strong> — Discord is now linked directly from Ultra MAX for guides, support, releases, beta testing and community discussion. Reddit remains available too.</span></div>
+          <div class="change"><span class="change-icon">🌐</span><span><strong>Stream language controls</strong> — replace the old English-only switch with ordered language preferences, Prefer / Only-selected modes, conservative manual-addon language detection, and language fields for custom stream formatting.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v8.1.3 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v8.1.3</div>
+        <div class="version-date">Sep 2026</div>
+        <div class="version-dot"></div>
+      </div>
+      <div class="version-content">
+        <div class="version-title">
+          <span>Ultra MAX v8.1.3</span>
+        </div>
+        <div class="version-sub">More ways to discover something worth watching, safer setup tools, stronger Nuvio integration and a cleaner mobile experience.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🧭</span><span><strong>Discovery expanded</strong> — new and improved Anime, Documentaries, Bollywood and Kids &amp; Family collection presets add more focused ways to browse without flooding your Home screen.</span></div>
+          <div class="change"><span class="change-icon">🔎</span><span><strong>More dynamic discovery rows</strong> — new TMDB-powered discovery catalogs cover fresh releases, themes, studios and targeted categories that continue to update instead of relying only on static lists.</span></div>
+          <div class="change"><span class="change-icon">🎞️</span><span><strong>IMAX Movies</strong> — a new Cinema Experiences catalog brings together more than 1,000 verified films released in IMAX, with fast local TMDB-ID paging instead of a fragile live keyword search.</span></div>
+          <div class="change"><span class="change-icon">🔑</span><span><strong>TMDB or MDBList setup</strong> — Ultra MAX now accepts either provider during setup. Use TMDB, MDBList or both; MDBList-only tools simply stay out of the way when no MDBList key is configured.</span></div>
+          <div class="change"><span class="change-icon">🎨</span><span><strong>Collection artwork refresh</strong> — Bollywood, Documentary and Kids &amp; Family groups now use new matching landscape artwork across cover, focus and hero views.</span></div>
+          <div class="change"><span class="change-icon">⚙️</span><span><strong>Row Settings repaired</strong> — per-row sorting, rating, vote, year and content controls now open reliably on mobile and the Android app, with safer handling of partial UI state.</span></div>
+          <div class="change"><span class="change-icon">📲</span><span><strong>Clearer install and support flow</strong> — Finalise now shows whether this is a first install, an update or already current, while Help includes an in-page support form and corrected Collections navigation.</span></div>
+          <div class="change"><span class="change-icon">✨</span><span><strong>UltraPlay+ companion integration</strong> — Plus can securely work with supported Ultra MAX settings, collections and AIOmetadata imports without handing setup passwords to UltraPlay. Ultra MAX itself remains free.</span></div>
+          <div class="change"><span class="change-icon">🛡️</span><span><strong>Accuracy, safety and reliability</strong> — incorrect franchise collection mappings were corrected, collection rollback controls were cleaned up, development files are no longer exposed by the web server, and the full release test baseline has been repaired.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v8.1.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v8.1.0</div>
+        <div class="version-date">Aug 2026</div>
+        <div class="version-dot"></div>
+      </div>
+      <div class="version-content">
+        <div class="version-title">
+          <span>Ultra MAX v8.1.0</span>
+        </div>
+        <div class="version-sub">Sports, expanded cinematic universes, a cleaner catalog builder and completely refreshed collection artwork.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🏟️</span><span><strong>Sports arrive in Ultra MAX</strong> — new sports catalogs and supporting sports infrastructure expand the Ultra MAX sports experience.</span></div>
+          <div class="change"><span class="change-icon">🌌</span><span><strong>Expanded Universes</strong> — major connected franchises now group films and series together more completely, including Marvel, Star Wars, Star Trek, Alien / Predator, Yellowstone, The Walking Dead, Game of Thrones and more.</span></div>
+          <div class="change"><span class="change-icon">🗂️</span><span><strong>Catalog page tidy-up</strong> — collection and universe browsing has been reorganised for a cleaner setup experience with clearer grouping and less clutter.</span></div>
+          <div class="change"><span class="change-icon">🎨</span><span><strong>New collection artwork</strong> — the collection library has received a major visual refresh with new custom artwork across the catalog experience.</span></div>
+          <div class="change"><span class="change-icon">🔑</span><span><strong>Key validation restored</strong> — Step 1 API-key checks now correctly reach the Ultra MAX verification service from the setup site.</span></div>
+          <div class="change"><span class="change-icon">🛠️</span><span><strong>Stability and cleanup</strong> — continued backend refactoring, catalog-handler separation and release preparation improve maintainability without changing existing user setups.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v8.0.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v8.0.0</div>
+        <div class="version-date">Jul 2026</div>
+        <div class="version-dot dot-major"></div>
+      </div>
+      <div class="version-content">
+        <div class="version-title">
+          <span>Ultra MAX v8.0.0</span>
+          <span class="badge badge-major">MAJOR</span>
+        </div>
+        <div class="version-sub">A major update to setup, catalog discovery, Fusion and Nuvio integration.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🔗</span><span><strong>Single Nuvio connection</strong> — connect once and use the same Nuvio profile throughout setup, manifest installation and collections.</span></div>
+          <div class="change"><span class="change-icon">🧬</span><span><strong>Full Fusion support</strong> — combine setups, preview results, create share links and export Fusion configurations.</span></div>
+          <div class="change"><span class="change-icon">🎛️</span><span><strong>Improved filtering</strong> — stronger controls for language, region, release status, adult content, ratings and catalog results.</span></div>
+          <div class="change"><span class="change-icon">🌸</span><span><strong>Better anime support</strong> — improved Kitsu ID handling, anime metadata matching and compatibility with anime stream sources.</span></div>
+          <div class="change"><span class="change-icon">🗂️</span><span><strong>Safer collection syncing</strong> — compare collections, add only what is new, review changes and undo supported updates.</span></div>
+          <div class="change"><span class="change-icon">📺</span><span><strong>Cleaner stream results</strong> — improved formatting, provider information, quality details and result consistency.</span></div>
+          <div class="change"><span class="change-icon">👤</span><span><strong>Improved setup profiles</strong> — manage multiple configurations under one setup and switch between them more reliably.</span></div>
+          <div class="change"><span class="change-icon">✨</span><span><strong>Visual and stability improvements</strong> — cleaner layouts, reduced clutter, improved mobile usability, stronger security and numerous fixes.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.7.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.8.0</div>
+        <div class="version-date">Jul 2026</div>
+        <div class="version-dot"></div>
+      </div>
+      <div class="version-content">
+        <div class="version-title">
+          <span>Ultra MAX v7.8.0</span>
+          <span class="badge badge-major">Major</span>
+        </div>
+        <div class="version-sub">New integrations, merged catalog rows, live previews, per-row advanced settings and Swedish language support.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🎌</span><span><strong>MyAnimeList integration</strong> — connect your MAL account to add watching, plan to watch and completed anime as personal catalog rows.</span></div>
+          <div class="change"><span class="change-icon">🌸</span><span><strong>AniList integration</strong> — connect AniList for personal watching and plan-to-watch rows. AniList Trending and Seasonal rows available without an account.</span></div>
+          <div class="change"><span class="change-icon">📡</span><span><strong>Automatic scrobbling</strong> — playback events sync progress to connected Trakt, Simkl, MAL and AniList accounts automatically.</span></div>
+          <div class="change"><span class="change-icon">🔀</span><span><strong>Merged rows</strong> — new preset catalog rows that combine multiple sources into one deduplicated feed: All Streaming Movies, All Streaming Series, Staff Picks, New This Week and Hidden Gems.</span></div>
+          <div class="change"><span class="change-icon">🔍</span><span><strong>Public MDBList search</strong> — find and add any public MDBList directly from Step 2 by name or URL without needing to know the list ID.</span></div>
+          <div class="change"><span class="change-icon">👁</span><span><strong>Live catalog previews</strong> — hover any row in Step 2 to see a live preview of its actual content pulled from your configured catalogs.</span></div>
+          <div class="change"><span class="change-icon">⚙️</span><span><strong>Per-row advanced settings</strong> — each catalog row has a settings panel with sort order, minimum rating, minimum votes, release year range and genre exclusion controls.</span></div>
+          <div class="change"><span class="change-icon">👤</span><span><strong>Profile-specific watch history</strong> — each device profile can have its own connected Trakt and Simkl account separate from the base config.</span></div>
+          <div class="change"><span class="change-icon">🇸🇪</span><span><strong>Swedish language</strong> — sv-SE added to metadata language options.</span></div>
+          <div class="change"><span class="change-icon">⚡</span><span><strong>Install-time cache warming</strong> — after generating your setup, Ultra MAX pre-warms your top catalog rows in the background so first loads are faster.</span></div>
+          <div class="change"><span class="change-icon">🚫</span><span><strong>Trakt refresh blacklist</strong> — expired tokens no longer cause repeated retry spam, reducing server load and improving response times.</span></div>
+          <div class="change"><span class="change-icon">🔑</span><span><strong>Forgot password in token modal</strong> — password reset now accessible inline from the login modal.</span></div>
+          <div class="change"><span class="change-icon">📋</span><span><strong>Step 4 restructured</strong> — install instructions collapsible, save token card moved above Nuvio JSON, back button at top of page.</span></div>
+          <div class="change"><span class="change-icon">🏷️</span><span><strong>MDB row labels</strong> — catalog rows previously showing raw IDs like mdb_88307 in Step 2 now show their actual list names.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.7.0</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Setup Profiles &amp; Cleaner Stream Results
+          <span class="badge badge-major">Major</span>
+        </div>
+        <div class="version-sub">Save multiple setups under a single token with the new profiles section, plus more consistent, easier-to-read debrid stream results.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🗃️</span><span><strong>Setup Profiles</strong> — Step 4 now has a dedicated profiles section, letting a single token hold up to 8 separate Ultra MAX setups.</span></div>
+          <div class="change"><span class="change-icon">🔀</span><span><strong>Quick Profile Switching</strong> — Switch between saved profiles without generating a new token or losing an existing configuration.</span></div>
+          <div class="change"><span class="change-icon">🧾</span><span><strong>Formatted Stream Results</strong> — Debrid stream results now come back in a consistent format showing title, video info, quality info and file size for every result.</span></div>
+          <div class="change"><span class="change-icon">📋</span><span><strong>Easier to Compare</strong> — The new result formatting makes it faster to scan and compare stream options at a glance.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.6.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.6.0</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Ultra MAX Kids
+        </div>
+        <div class="version-sub">A dedicated child-friendly setup experience with restricted catalogs, age controls and an isolated Nuvio profile designed to keep Kids browsing separate from unrestricted content.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🧸</span><span><strong>Ultra MAX Kids Setup</strong> — Added a dedicated Kids setup flow that creates a separate, restricted Ultra MAX configuration without changing the main household setup.</span></div>
+          <div class="change"><span class="change-icon">👶</span><span><strong>Age Level Controls</strong> — Parents can choose between Little Kids, Kids and Older Kids profiles using maximum U / G, PG or PG-13 age ratings.</span></div>
+          <div class="change"><span class="change-icon">🔒</span><span><strong>Isolated Kids Profile</strong> — The selected Nuvio Kids profile is locked to Ultra MAX Kids only, preventing unrestricted add-ons and catalog sources from appearing alongside child-friendly content.</span></div>
+          <div class="change"><span class="change-icon">🛡️</span><span><strong>Safe Catalog Defaults</strong> — Child-friendly catalogs are preselected automatically, adult content is locked off and the default maximum age rating is set to PG.</span></div>
+          <div class="change"><span class="change-icon">🚀</span><span><strong>Direct Nuvio Installation</strong> — Ultra MAX Kids can be generated, installed directly into the chosen Nuvio profile and moved to the first add-on position through one guided flow.</span></div>
+          <div class="change"><span class="change-icon">✅</span><span><strong>Installation Verification</strong> — After installation, Ultra MAX checks the Nuvio profile again to confirm the Kids add-on is present, enabled and using the correct manifest URL.</span></div>
+          <div class="change"><span class="change-icon">↩️</span><span><strong>Rollback Protection</strong> — Existing profile add-ons are saved locally before replacement so the previous configuration can be restored if the Kids installation is cancelled or does not complete correctly.</span></div>
+          <div class="change"><span class="change-icon">🔐</span><span><strong>Safer Account Sessions</strong> — Nuvio refresh tokens are not stored by the Kids setup page, and closing or reloading the page signs the local setup session out.</span></div>
+          <div class="change"><span class="change-icon">📱</span><span><strong>Mobile Layout Improvements</strong> — Setup buttons, collection controls and folder editing tools now fit smaller screens more reliably without overflowing or becoming difficult to tap.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.5.1 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.5.1</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Anime Streaming &amp; Size Limit Fixes
+        </div>
+        <div class="version-sub">Anime titles now resolve correctly for streaming, while configured size limits are applied accurately without filtering out valid results.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🎌</span><span><strong>Anime Stream Resolution</strong> — Kitsu anime IDs now resolve through TMDB to IMDb before stream lookup, allowing anime episodes to return playable Ultra MAX results.</span></div>
+          <div class="change"><span class="change-icon">🔗</span><span><strong>Kitsu Compatibility</strong> — Episode requests using Kitsu IDs now work end to end across metadata resolution, IMDb mapping, Comet and TorBox.</span></div>
+          <div class="change"><span class="change-icon">📦</span><span><strong>Stream Size Limit Fix</strong> — Configured gigabyte limits are now converted to bytes before being sent to Comet, preventing valid streams from being incorrectly filtered out.</span></div>
+          <div class="change"><span class="change-icon">✅</span><span><strong>Verified Results</strong> — Confirmed working IMDb and Kitsu episode streams with playable URL results in Dev.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.5.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.5.0</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Smarter Release Filtering
+        </div>
+        <div class="version-sub">Powerful new release controls, stronger search filtering, faster cached results and improved Nuvio manifest handling across Ultra MAX.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">📀</span><span><strong>Digital Releases Only</strong> — Added a new movie filter that only shows titles with a confirmed digital release available on or before today.</span></div>
+          <div class="change"><span class="change-icon">🎬</span><span><strong>Full Catalog Coverage</strong> — Digital release filtering now works across standard catalogs, provider rows, Quick Picks, searches, actor results, collections, recommendations, AI rows, custom catalogs and MDBList lists.</span></div>
+          <div class="change"><span class="change-icon">🚫</span><span><strong>Improved Unreleased Filtering</strong> — Hide Unreleased Titles now applies consistently across catalog searches, actor searches, TMDB ID lists, custom catalogs, related content and other previously uncovered paths.</span></div>
+          <div class="change"><span class="change-icon">🧹</span><span><strong>Upcoming Rows Removed Cleanly</strong> — Upcoming catalogs are now removed from configured manifests when unreleased titles are hidden instead of appearing as empty shelves.</span></div>
+          <div class="change"><span class="change-icon">📺</span><span><strong>Nuvio Manifest Support</strong> — Added working public routing for Nuvio-compatible manifests and aligned their catalog visibility rules with standard configured manifests.</span></div>
+          <div class="change"><span class="change-icon">🔎</span><span><strong>Search Improvements</strong> — Title search, actor search and catalog search now respect release filtering settings more consistently.</span></div>
+          <div class="change"><span class="change-icon">🗂️</span><span><strong>MDBList Filtering</strong> — MDBList movie rows now resolve titles through TMDB and apply the same digital release checks while leaving series untouched.</span></div>
+          <div class="change"><span class="change-icon">⚡</span><span><strong>Faster Cached Results</strong> — Digital release lookups are cached for seven days, cutting repeat catalog requests from several seconds to under a tenth of a second in testing.</span></div>
+          <div class="change"><span class="change-icon">🛡️</span><span><strong>Resilient API Handling</strong> — Temporary TMDB lookup failures now fail open so catalogs remain available instead of disappearing during an external API problem.</span></div>
+          <div class="change"><span class="change-icon">🧩</span><span><strong>Custom Catalog Fix</strong> — Corrected an existing argument-order issue that could cause custom catalog metadata, language and poster settings to be passed incorrectly.</span></div>
+          <div class="change"><span class="change-icon">💾</span><span><strong>Configuration Persistence</strong> — The new digital release option is now preserved through setup creation, updates, loading, project export, project import and browser draft recovery.</span></div>
+          <div class="change"><span class="change-icon">✅</span><span><strong>Expanded Validation</strong> — Verified standard manifests, Nuvio manifests, movie and series catalogs, Quick Picks, searches, collections, MDBList rows and cached request performance in Dev.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.4.4 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.4.4</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Fresher Catalog Browsing
+        </div>
+        <div class="version-sub">Regular catalog rows now refresh their ordering automatically while remaining stable and consistent throughout each day.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🔀</span><span><strong>Daily Catalog Shuffle</strong> — Regular movie and series catalogs now rotate their ordering each day so the same titles do not continually dominate the front of each row.</span></div>
+          <div class="change"><span class="change-icon">🧭</span><span><strong>Stable Daily Ordering</strong> — Once shuffled, catalog ordering remains consistent throughout the day for dependable browsing and pagination.</span></div>
+          <div class="change"><span class="change-icon">🎯</span><span><strong>Protected Catalog Ordering</strong> — Search, trending, latest, top-rated, upcoming and deliberately ordered collections continue to use their intended sequence.</span></div>
+          <div class="change"><span class="change-icon">🧹</span><span><strong>Duplicate-Free Results</strong> — Repeated Dev tests confirmed stable catalog ordering with unique titles and no duplicate IDs.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.4.3 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.4.3</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Cleaner Catalogs &amp; Reliability Improvements
+        </div>
+        <div class="version-sub">Cleaner results, stronger catalog loading and a more reliable Ultra MAX experience across Nuvio, Stremio and the Android app.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🧹</span><span><strong>Duplicate Results Removed</strong> — Catalogs now remove repeated titles and refill the row so fewer spaces are wasted.</span></div>
+          <div class="change"><span class="change-icon">📺</span><span><strong>Provider Catalog Improvements</strong> — Netflix and other streaming-provider rows now return cleaner, more consistent results.</span></div>
+          <div class="change"><span class="change-icon">🎞️</span><span><strong>MGM Catalog Fixes</strong> — Incorrect provider identifiers were corrected so MGM movie and series catalogs load properly.</span></div>
+          <div class="change"><span class="change-icon">⚡</span><span><strong>Faster Catalog Loading</strong> — Improved processing and refill logic reduce empty rows and make browsing more dependable.</span></div>
+          <div class="change"><span class="change-icon">🧩</span><span><strong>Manifest Reliability</strong> — Global and configured manifests now stay on the same Ultra MAX version.</span></div>
+          <div class="change"><span class="change-icon">📱</span><span><strong>Android App Refresh</strong> — A newly signed Android build is available with the latest Ultra MAX website and setup experience.</span></div>
+          <div class="change"><span class="change-icon">🛡️</span><span><strong>Stability Improvements</strong> — Additional safeguards and production checks have been added throughout the service.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.3.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.3.0</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Push to Nuvio &amp; PWA Foundations
+          
+        </div>
+        <div class="version-sub">Direct account linking to push catalogs, collections and avatars straight into Nuvio — no more manual copy/paste. Plus PWA groundwork for the upcoming Android app.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🚀</span><span><strong>Push Directly to Nuvio</strong> — Link your Nuvio account right from Step 4 and push catalogs, collections, or both straight to a selected profile. Existing addons and collections are always merged, never wiped.</span></div>
+          <div class="change"><span class="change-icon">👤</span><span><strong>Profile Picker with Real Avatars</strong> — Multiple Nuvio profiles now show as a visual picker with actual profile avatars. Single-profile accounts skip the picker entirely.</span></div>
+          <div class="change"><span class="change-icon">📱</span><span><strong>Scan-to-Push QR</strong> — Generate a branded QR code on the Finalize page and push your setup straight from your phone. Optional "Remember me" keeps you signed in on that device for future scans.</span></div>
+          <div class="change"><span class="change-icon">🎭</span><span><strong>Avatar Vault Direct Assign</strong> — Link your Nuvio account on the Avatar Vault page and tap any of the 226 avatars to set it directly on a profile, no more copy/paste into Nuvio.</span></div>
+          <div class="change"><span class="change-icon">🛡️</span><span><strong>Clearer Error Messages</strong> — Nuvio push failures now show exactly what went wrong (network issue, wrong password, or a Nuvio-side error) instead of a generic failure message.</span></div>
+          <div class="change"><span class="change-icon">📲</span><span><strong>PWA Foundations</strong> — Full icon set (regular + maskable), install screenshots, service worker refinements and manifest improvements laid down ahead of the Android app release.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.2.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.2.0</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Setup Wizard Overhaul &amp; Collections Rework
+          
+        </div>
+        <div class="version-sub">Complete rebuild of Steps 1, 2 and 3 — new category builder, collection presets, welcome modal and token restore flow.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🏗️</span><span><strong>Step 2 Rebuilt</strong> — Home Rows is now a full category builder. 7 preset packs, 13 category accordion cards with progress bars, live Nuvio home screen preview and Hide All / Unhide All controls.</span></div>
+          <div class="change"><span class="change-icon">🗂</span><span><strong>Step 3 Rebuilt</strong> — Collections now has visual preset cards with poster strips, compact sticky preset bar, improved collection card styling and friendly catalog names throughout.</span></div>
+          <div class="change"><span class="change-icon">🎬</span><span><strong>Welcome Modal</strong> — Setup page now opens with a full-screen "New Setup / Load Existing" choice. Token entry and password verification happen in one smooth flow.</span></div>
+          <div class="change"><span class="change-icon">🔑</span><span><strong>Token Restore</strong> — Loading a token now shows a password modal, autofills credentials on success, lands on Step 1 and shows a summary toast (X rows, X collections loaded).</span></div>
+          <div class="change"><span class="change-icon">📡</span><span><strong>Collections Export Fixed</strong> — Nuvio collections JSON now correctly populates sources with provider/addonId/catalogId. Folders load properly in Nuvio with correct catalog types for MDB and Trakt IDs.</span></div>
+          <div class="change"><span class="change-icon">🌐</span><span><strong>Landing Page</strong> — Collections preview section replaces the old Nuvio mockup rows. Eclipse, BeatBoss and Max Music consolidated into one ecosystem section.</span></div>
+          <div class="change"><span class="change-icon">🛠</span><span><strong>Step 4 Rework</strong> — Finalize page now clearly separates Addon URL (catalogs) and Nuvio JSON (collections) into two distinct panels so users know exactly what each does.</span></div>
+          <div class="change"><span class="change-icon">⚡</span><span><strong>500+ Catalogs</strong> — New actors, directors, streaming services, genres and horror subgenres added. Proper images across all FOLDER_MEDIA entries using kao-xt.com and ultramax.vip/images/quick/.</span></div>
+          <div class="change"><span class="change-icon">📦</span><span><strong>Gzip Compression</strong> — Manifest responses now compressed, reducing transfer size significantly for faster addon loading.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.1.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.1.0</div>
+        <div class="version-date">Jun 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Posters, Badges, Avatars &amp; Recovery
+        </div>
+        <div class="version-sub">BetterPosters built in natively, full badge gallery, avatar vault and token recovery.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🎨</span><span><strong>BetterPosters</strong> — Add smart overlays to every poster natively through Ultra MAX. Trend tags, genre labels, quality badges, star ratings and age rating. No extra addons needed.</span></div>
+          <div class="change"><span class="change-icon">🏷️</span><span><strong>Badge Gallery</strong> — ultramax.vip/badges.html — 10+ community badge sets with copy URL buttons and correct Nuvio install instructions.</span></div>
+          <div class="change"><span class="change-icon">🎭</span><span><strong>Avatar Vault</strong> — ultramax.vip/avatars.html — 226 character avatars (Disney, Marvel, Pixar, Star Wars, Bluey, Muppets, Simpsons, NatGeo). Tap to copy URL for Nuvio profiles.</span></div>
+          <div class="change"><span class="change-icon">📧</span><span><strong>Token Recovery</strong> — Register your email on the finalize step and recover your token any time at ultramax.vip/recover. Rate limited, privacy-respecting.</span></div>
+          <div class="change"><span class="change-icon">✅</span><span><strong>API Key Verify</strong> — Check buttons on all 7 API key fields (TMDB, MDBList, RPDB, Top Posters, Fanart.tv, OMDb, Gemini) — instant server-side validation.</span></div>
+          <div class="change"><span class="change-icon">🔧</span><span><strong>Routing fixes</strong> — Manifest, catalogs, images and asset library all re-routed correctly after nginx config rebuild. Zero downtime for existing installs.</span></div>
+          <div class="change"><span class="change-icon">💡</span><span><strong>UI improvements</strong> — Brighter text and box borders across setup.html for better readability on mobile in bright conditions.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7.0.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v7.0.0</div>
+        <div class="version-date">Jun 2026</div>
+      </div>
+      <div class="version-dot dot-major"></div>
+      <div class="version-content">
+        <div class="version-title">
+          ultramax.vip Launch
+          </div>
+        <div class="version-sub">The biggest update since launch — new home, new setup, new everything.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🌐</span><span><strong>New domain</strong> — Ultra MAX moves to ultramax.vip. Old gleeze URLs still work for existing users.</span></div>
+          <div class="change"><span class="change-icon">⚡</span><span><strong>Quick Install</strong> — 30 second Nuvio setup at ultramax.vip/quick. Pick collections, download JSON, import. No keys needed.</span></div>
+          <div class="change"><span class="change-icon">🎨</span><span><strong>Setup wizard rebuilt</strong> — Clean sidebar navigation, auto-save, integrated asset library with 1,300+ self-hosted images.</span></div>
+          <div class="change"><span class="change-icon">🖼</span><span><strong>Self-hosted images</strong> — All 839 collection image fields now served from ultramax.vip. Zero external dependencies.</span></div>
+          <div class="change"><span class="change-icon">🇳🇿</span><span><strong>New Zealand TV</strong> — TVNZ 1, TVNZ 2, Maori TV, Te Reo and more added to the TV addon. Now 10 countries.</span></div>
+          <div class="change"><span class="change-icon">📺</span><span><strong>TV page</strong> — ultramax.vip/tv with proper install flow and geo-block disclaimer.</span></div>
+          <div class="change"><span class="change-icon">🎵</span><span><strong>Music page</strong> — MaxMusic at ultramax.vip/music with install guide.</span></div>
+          <div class="change"><span class="change-icon">📋</span><span><strong>heroBackdropUrl support</strong> — Collections builder now supports hero backdrop images for Nuvio collection pages.</span></div>
+          <div class="change"><span class="change-icon">🔍</span><span><strong>Asset library search</strong> — Search and filter images by name, category or type directly in the browser.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v5.5.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v5.5.0</div>
+        <div class="version-date">Apr 2026</div>
+      </div>
+      <div class="version-dot dot-major"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Trakt, Directors & Actors
+          <span class="badge badge-major">Major</span>
+        </div>
+        <div class="version-sub">Deep Trakt integration and people-based catalogs.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">📊</span><span><strong>Trakt integration</strong> — Native Trakt catalogs plus user favourites, watchlist and collection via traktUser field.</span></div>
+          <div class="change"><span class="change-icon">🎥</span><span><strong>8 Director catalogs</strong> — Browse by filmmaker including Nolan, Tarantino, Spielberg and more.</span></div>
+          <div class="change"><span class="change-icon">⭐</span><span><strong>21 Actor catalogs</strong> — Browse by actor including DiCaprio, Cruise, Robbie and more.</span></div>
+          <div class="change"><span class="change-icon">📡</span><span><strong>New streaming services</strong> — Discovery+, NatGeo, A&E, Animal Planet added.</span></div>
+          <div class="change"><span class="change-icon">🎬</span><span><strong>Major film collections</strong> — Dune, Godfather, Spider-Man, Avatar, Scary Movie, Knives Out, Maze Runner added.</span></div>
+          <div class="change"><span class="change-icon">🏢</span><span><strong>8 Studio catalogs</strong> — Browse by production company.</span></div>
+          <div class="change"><span class="change-icon">📅</span><span><strong>Chronological sort</strong> — Sort collections by release date ascending.</span></div>
+          <div class="change"><span class="change-icon">🔞</span><span><strong>maxRating filter</strong> — Hide content above a rating. Great for family setups.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v5.4.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v5.4.0</div>
+        <div class="version-date">Mar 2026</div>
+      </div>
+      <div class="version-dot dot-major"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Collections Builder v2
+          <span class="badge badge-major">Major</span>
+        </div>
+        <div class="version-sub">Full Nuvio collections builder built into the configure page.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🗂</span><span><strong>Collections builder</strong> — Build, edit and export Nuvio collections JSON directly from the setup page.</span></div>
+          <div class="change"><span class="change-icon">🖼</span><span><strong>Image asset library</strong> — Browse and pick cover images and GIFs for collection folders.</span></div>
+          <div class="change"><span class="change-icon">📥</span><span><strong>JSON import</strong> — Import existing collections JSON and edit it in the builder.</span></div>
+          <div class="change"><span class="change-icon">🔁</span><span><strong>Duplicate collections</strong> — Clone collections and folders with one click.</span></div>
+          <div class="change"><span class="change-icon">👁</span><span><strong>Hidden catalogs</strong> — Move catalogs into collections to hide them from the home screen rows.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v5.3.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v5.3.0</div>
+        <div class="version-date">Feb 2026</div>
+      </div>
+      <div class="version-dot dot-major"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Architecture Overhaul
+          <span class="badge badge-major">Major</span>
+        </div>
+        <div class="version-sub">Single CATALOG_DEFS source of truth, multi-language and performance overhaul.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🏗</span><span><strong>Single CATALOG_DEFS</strong> — All catalog definitions in one place. Simpler to maintain and extend.</span></div>
+          <div class="change"><span class="change-icon">🌍</span><span><strong>Multi-language support</strong> — 10 languages including EN, ES, FR, DE, IT, PT, NL, PL, TR.</span></div>
+          <div class="change"><span class="change-icon">⚡</span><span><strong>Performance</strong> — Promise.all parallelisation, configs.json write queue, imdbCache size cap.</span></div>
+          <div class="change"><span class="change-icon">🔒</span><span><strong>Volume-mounted configs</strong> — User configs persist across container rebuilds.</span></div>
+          <div class="change"><span class="change-icon">🔍</span><span><strong>Search catalogs</strong> — search_movies and search_series catalogs added.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v5.0.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v5.0.0</div>
+        <div class="version-date">Jan 2026</div>
+      </div>
+      <div class="version-dot dot-major"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Nuvio Collections & Configure v2
+          <span class="badge badge-major">Major</span>
+        </div>
+        <div class="version-sub">Major configure page redesign and Nuvio collections support.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🎨</span><span><strong>Configure page redesign</strong> — Collapsible categories, SELECT ALL buttons, 3-step wizard.</span></div>
+          <div class="change"><span class="change-icon">📦</span><span><strong>Nuvio Collections JSON</strong> — Export your setup as a Nuvio collections file.</span></div>
+          <div class="change"><span class="change-icon">🔑</span><span><strong>RPDB integration</strong> — Rated poster images via RPDB API key.</span></div>
+          <div class="change"><span class="change-icon">📊</span><span><strong>MDBList integration</strong> — Enhanced metadata via MDBList API key.</span></div>
+          <div class="change"><span class="change-icon">🌊</span><span><strong>Stream Bridge</strong> — Connect your debrid stream addon to Ultra MAX.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v4.0.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v4.0.0</div>
+        <div class="version-date">Nov 2025</div>
+      </div>
+      <div class="version-dot dot-minor"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Live TV Addon
+          <span class="badge badge-minor">Feature</span>
+        </div>
+        <div class="version-sub">Ultra MAX TV launched as a companion addon.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">📺</span><span><strong>Ultra MAX TV</strong> — Live TV addon with UK, US, AU, IE channels. Free, no subscription.</span></div>
+          <div class="change"><span class="change-icon">📡</span><span><strong>IPTV-org sourced</strong> — Community-maintained channel lists, regularly refreshed.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v3.0.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v3.0.0</div>
+        <div class="version-date">Sep 2025</div>
+      </div>
+      <div class="version-dot dot-minor"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Film Collections & Genres
+          <span class="badge badge-minor">Feature</span>
+        </div>
+        <div class="version-sub">Expanded catalog library with film collections and genre rows.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🎬</span><span><strong>Film collections</strong> — Harry Potter, LOTR, Star Wars, James Bond and 50+ more franchise collections.</span></div>
+          <div class="change"><span class="change-icon">🎭</span><span><strong>Genre catalogs</strong> — Action, Horror, Comedy, Drama, Sci-Fi and more.</span></div>
+          <div class="change"><span class="change-icon">📅</span><span><strong>Decade catalogs</strong> — Browse by era from the 50s through to the 2020s.</span></div>
+          <div class="change"><span class="change-icon">🏢</span><span><strong>Network catalogs</strong> — HBO, Netflix, BBC, AMC and 25+ more networks.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- v1.0.0 -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v1.0.0</div>
+        <div class="version-date">Aug 2025</div>
+      </div>
+      <div class="version-dot dot-minor"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Initial Launch
+          <span class="badge badge-minor">Launch</span>
+        </div>
+        <div class="version-sub">Ultra MAX launches as a free community catalog addon for Stremio.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🚀</span><span><strong>Ultra MAX launches</strong> — Free, self-hosted catalog addon for Stremio and Nuvio.</span></div>
+          <div class="change"><span class="change-icon">📡</span><span><strong>Streaming services</strong> — Netflix, Prime, Disney+, HBO and more as catalog rows.</span></div>
+          <div class="change"><span class="change-icon">🔥</span><span><strong>Trending & New</strong> — Trending movies and series, new releases.</span></div>
+          <div class="change"><span class="change-icon">⚙️</span><span><strong>Configure page</strong> — Pick exactly what appears on your home screen.</span></div>
+          <div class="change"><span class="change-icon">☕</span><span><strong>Ko-fi launched</strong> — Community support page at ko-fi.com/ultramaxaddon.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+  <div id="appTab" style="display:none;">
+  <div class="timeline">
+
+    <!-- ULTRAMAX ANDROID V1.6.0 START -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v1.6.0</div>
+        <div class="version-date">Sep 2026</div>
+        <div class="version-dot dot-latest"></div>
+      </div>
+      <div class="version-content">
+        <div class="version-title">
+          <span>Android App v1.6.0</span>
+          <span class="badge badge-latest">Latest</span>
+        </div>
+        <div class="version-sub">Faster access to common Ultra MAX actions directly from the Android launcher.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">⚡</span><span><strong>Launcher shortcuts</strong> — long-press the Ultra MAX app icon to jump straight to New setup, Load token, Nuvio account, Avatars or Ultra Play.</span></div>
+          <div class="change"><span class="change-icon">🔑</span><span><strong>Load token shortcut fixed</strong> — the shortcut now opens the returning-user token flow and token loading works correctly from that route.</span></div>
+          <div class="change"><span class="change-icon">🧭</span><span><strong>Shortcut routing hardened</strong> — native shortcut intents now route reliably whether the app is cold-started or already open.</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- ULTRAMAX ANDROID V1.6.0 END -->
+
+    <!-- ULTRAMAX ANDROID V1.5.0 START -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v1.5.0</div>
+        <div class="version-date">Jul 2026</div>
+        <div class="version-dot"></div>
+      </div>
+      <div class="version-content">
+        <div class="version-title">
+          <span>Android App v1.5.0</span>
+        </div>
+        <div class="version-sub">Updated for the new Ultra MAX experience with better downloads, navigation and reliability.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">📥</span><span><strong>Improved file downloads</strong> — collection exports, backups, reports and JSON files now download correctly inside the app.</span></div>
+          <div class="change"><span class="change-icon">🧬</span><span><strong>Fusion support</strong> — improved navigation and downloads across Fusion previews, exports and shared setups.</span></div>
+          <div class="change"><span class="change-icon">🧭</span><span><strong>Better navigation</strong> — smoother movement through setup steps, dialogs and account screens.</span></div>
+          <div class="change"><span class="change-icon">🎮</span><span><strong>Improved remote support</strong> — more reliable D-pad, keyboard and focus navigation.</span></div>
+          <div class="change"><span class="change-icon">📱</span><span><strong>Refined mobile layout</strong> — better spacing, scrolling and interaction on smaller screens.</span></div>
+          <div class="change"><span class="change-icon">🔐</span><span><strong>Security and stability improvements</strong> — safer file handling, stronger WebView behaviour and various bug fixes.</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- ULTRAMAX ANDROID V1.5.0 END -->
+
+    <!-- ULTRAMAX ANDROID V1.4 START -->
+        <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v1.4.1</div>
+        <div class="version-date">Jul 2026</div>
+        <div class="version-dot"></div>
+      </div>
+      <div class="version-content">
+        <div class="version-title">
+          <span>Android App v1.4.1</span>
+        </div>
+        <div class="version-sub">UI improvements across the setup wizard and app.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">🎨</span><span><strong>Setup wizard reorganised</strong> — Step 1 optional features split into clearly separated collapsible sections for Better Posters, Language Filter, Integrations and AI rows.</span></div>
+          <div class="change"><span class="change-icon">🔗</span><span><strong>Integrations collapsed by default</strong> — Trakt, Simkl, MAL and AniList section now loads collapsed in Step 1 for a cleaner first impression.</span></div>
+          <div class="change"><span class="change-icon">📋</span><span><strong>Step 4 install instructions</strong> — collapsible by default with clearer wording. Stremio vs Nuvio paths explained separately.</span></div>
+          <div class="change"><span class="change-icon">⬅️</span><span><strong>Back button in Step 4</strong> — back to Collections button now appears at the top of Step 4 so users don't need to scroll to navigate back.</span></div>
+          <div class="change"><span class="change-icon">🔑</span><span><strong>Forgot password in token modal</strong> — password reset now accessible inline from the login modal without leaving the page.</span></div>
+          <div class="change"><span class="change-icon">📐</span><span><strong>Step 2 layout fix</strong> — catalog rows no longer overflow horizontally on mobile screen sizes.</span></div>
+          <div class="change"><span class="change-icon">⚙️</span><span><strong>Row settings button</strong> — the per-row settings button on catalog pills restyled to match other pill action buttons.</span></div>
+        </div>
+      </div>
+    </div>
+
+<div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v1.4.0</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+
+      <div class="version-dot"></div>
+
+      <div class="version-content">
+        <div class="version-title">
+          Remote Control Support &amp; Language Selection
+        </div>
+
+        <div class="version-sub">
+          Ultra MAX now works properly with a TV remote or D-pad — navigate,
+          select and use every screen without touching the display — and
+          you can now choose your preferred interface language.
+        </div>
+
+        <div class="changes">
+          <div class="change">
+            <span class="change-icon">🌐</span>
+            <span>
+              <strong>Interface Language Selection</strong> — Choose your
+              preferred language for the Ultra MAX interface, with 11
+              languages supported including Spanish, French, German,
+              Italian, Portuguese, Dutch, Polish, Turkish, Arabic and
+              Hebrew.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🕹️</span>
+            <span>
+              <strong>D-Pad Sidebar Navigation</strong> — The bottom
+              navigation bar is now a left-edge sidebar that slides in
+              when you press left, matching how apps like Nuvio and
+              YouTube TV work on a TV remote.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🎯</span>
+            <span>
+              <strong>Fixed Popup Navigation</strong> — Popups like
+              "How to use Ultra MAX" and the Share dialog now auto-focus
+              their first button and keep focus trapped inside, so they
+              can be closed and used entirely with a remote.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">⌨️</span>
+            <span>
+              <strong>Smarter On-Screen Keyboard</strong> — The keyboard
+              no longer pops up automatically as you move between fields
+              with a remote — it now opens only when you press Select on
+              a field.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🗂️</span>
+            <span>
+              <strong>Selectable Collections</strong> — Collection cards
+              in the Community Gallery search can now be selected with
+              the remote's Select button, not just by touch or mouse
+              click.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">⬅️</span>
+            <span>
+              <strong>Back Button Fix</strong> — Pressing Back on the
+              Setup page now returns to the previous screen instead of
+              closing the app.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ULTRAMAX ANDROID V1.4 END -->
+
+    <!-- ULTRAMAX ANDROID V1.3.0 START -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v1.3.0</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+
+      <div class="version-dot"></div>
+
+      <div class="version-content">
+        <div class="version-title">
+          Updated Ultra MAX Experience
+        </div>
+
+        <div class="version-sub">
+          A refreshed Android release with the latest Ultra MAX website,
+          setup tools, changelog and reliability improvements built in.
+        </div>
+
+        <div class="changes">
+          <div class="change">
+            <span class="change-icon">📱</span>
+            <span>
+              <strong>Latest Ultra MAX Interface</strong> — The app now includes
+              the newest home, setup wizard, account pages and What’s New
+              experience.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🧭</span>
+            <span>
+              <strong>Improved In-App Navigation</strong> — Native page links,
+              back navigation and transitions have been refined for a smoother
+              app experience.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🧩</span>
+            <span>
+              <strong>Better Page Compatibility</strong> — Setup, settings,
+              account and changelog pages now behave more consistently inside
+              the Android app.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🔄</span>
+            <span>
+              <strong>Updated App Content</strong> — The signed release now
+              carries the latest Ultra MAX web files and service updates.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🛡️</span>
+            <span>
+              <strong>Stability Improvements</strong> — General fixes improve
+              reliability, compatibility and day-to-day use across supported
+              Android devices.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ULTRAMAX ANDROID V1.3.0 END -->
+
+    <!-- ULTRAMAX ANDROID V1.2 START -->
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v1.2</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+
+      <div class="version-dot"></div>
+
+      <div class="version-content">
+        <div class="version-title">
+          Avatar Vault, Saved Setups &amp; App Updates
+          
+        </div>
+
+        <div class="version-sub">
+          A major quality-of-life update focused on profile customisation,
+          remembered sessions, clearer app information and smoother updates.
+        </div>
+
+        <div class="changes">
+          <div class="change">
+            <span class="change-icon">🎭</span>
+            <span>
+              <strong>Custom Avatar Uploads</strong> — Choose your own image,
+              crop it, reposition it, zoom it and push it directly to a
+              selected Nuvio profile.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🖼️</span>
+            <span>
+              <strong>Recent Avatar Reuse</strong> — Recent custom avatars are
+              remembered on the device and can be reused with a single tap.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🔐</span>
+            <span>
+              <strong>Shared Nuvio Session</strong> — Avatar Vault now reuses
+              the saved Nuvio login from the rest of the app, with one clean
+              shared logout.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🔑</span>
+            <span>
+              <strong>Remembered Token Login</strong> — Token loading once
+              again includes “Remember me on this device” for faster access
+              to existing setups.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🏠</span>
+            <span>
+              <strong>Saved Setup Welcome Card</strong> — Continue a remembered
+              setup, use another token or remove the saved session from the
+              device.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">⚙️</span>
+            <span>
+              <strong>Settings &amp; About</strong> — View the installed app
+              version, latest published release, update status and useful
+              Ultra MAX links.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🔔</span>
+            <span>
+              <strong>Automatic Update Notices</strong> — Ultra MAX now checks
+              the published release and displays an in-app notice whenever a
+              newer APK is available.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">📡</span>
+            <span>
+              <strong>Offline Screen</strong> — A dedicated connection screen
+              appears when Ultra MAX cannot reach the server, complete with a
+              retry button.
+            </span>
+          </div>
+
+          <div class="change">
+            <span class="change-icon">🧭</span>
+            <span>
+              <strong>Navigation &amp; Mobile Polish</strong> — Improved bottom
+              navigation, app-only layouts, profile panels and mobile spacing
+              across the app.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ULTRAMAX ANDROID V1.2 END -->
+
+
+
+    <div class="version-block">
+      <div class="version-left">
+        <div class="version-num">v1.1</div>
+        <div class="version-date">Jul 2026</div>
+      </div>
+      <div class="version-dot"></div>
+      <div class="version-content">
+        <div class="version-title">
+          Native Android App — Beta
+          
+        </div>
+        <div class="version-sub">Ultra MAX now has a genuine native Android app, not just a browser wrapper — built from the ground up for a faster, more app-like experience.</div>
+        <div class="changes">
+          <div class="change"><span class="change-icon">📱</span><span><strong>Native App Launch</strong> — A real native Android app, built to feel like a proper app rather than a website in a wrapper.</span></div>
+          <div class="change"><span class="change-icon">🔗</span><span><strong>Trakt &amp; Simkl In-App Sign In</strong> — Connecting your account now returns you straight to the app afterward, instead of leaving you stuck in the browser.</span></div>
+          <div class="change"><span class="change-icon">⬅️</span><span><strong>Proper Back Navigation</strong> — The back gesture now steps back through the setup wizard as expected, instead of closing the app.</span></div>
+          <div class="change"><span class="change-icon">🔔</span><span><strong>In-App Update Checker</strong> — The app now checks for new versions automatically and lets you know when one's available.</span></div>
+          <div class="change"><span class="change-icon">🎨</span><span><strong>App-Native UI</strong> — The setup wizard now adapts to a proper mobile app layout, including tile-based navigation for Step 1.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+  </div>
+
+
+<script>
+(function(){
+  const c=document.getElementById('particles');
+  if(!c) return;
+  for(let i=0;i<40;i++){
+    const p=document.createElement('div');p.className='particle';
+    const r=Math.random();
+    const clr=r<0.2?'rgba(123,47,255,0.7)':r<0.3?'rgba(255,61,90,0.5)':'rgba(255,255,255,0.4)';
+    p.style.cssText=`width:${Math.random()*2+.5}px;height:${Math.random()*2+.5}px;left:${Math.random()*100}%;bottom:-10px;background:${clr};--dx:${(Math.random()-.5)*60}px;animation-duration:${Math.random()*20+15}s;animation-delay:-${Math.random()*20}s;`;
+    c.appendChild(p);
+  }
+})();
+const _glow=document.getElementById('cursorGlow');
+if(_glow) document.addEventListener('mousemove',e=>{_glow.style.left=e.clientX+'px';_glow.style.top=e.clientY+'px';});
+function switchChangelogTab(tab){
+  var ultramaxTab = document.getElementById('ultramaxTab');
+  var appTab = document.getElementById('appTab');
+  var btnUltramax = document.getElementById('tabBtnUltramax');
+  var btnApp = document.getElementById('tabBtnApp');
+  if (tab === 'app') {
+    ultramaxTab.style.display = 'none';
+    appTab.style.display = 'block';
+    btnApp.style.background = 'var(--accent,#7B2FFF)';
+    btnApp.style.color = '#fff';
+    btnUltramax.style.background = 'transparent';
+    btnUltramax.style.color = 'var(--muted)';
+  } else {
+    ultramaxTab.style.display = 'block';
+    appTab.style.display = 'none';
+    btnUltramax.style.background = 'var(--accent,#7B2FFF)';
+    btnUltramax.style.color = '#fff';
+    btnApp.style.background = 'transparent';
+    btnApp.style.color = 'var(--muted)';
+  }
+}
+</script>
+<script src="/um-session.js"></script>
+<script>
+(function(){
+  if (typeof umIsStandalone === 'function' && umIsStandalone()) {
+    var logo = document.getElementById('changelogLogoLink');
+    var back = document.getElementById('changelogBackLink');
+    if (logo) logo.href = '/app.html';
+    if (back) back.href = '/app.html';
+  }
+})();
+</script>
+
+<!-- ULTRAMAX SHARED NATIVE NAV START -->
+<style>
+html.native-app body {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+</style>
+
+<div id="umNavMount"></div>
+<script src="/nav.js?v=20260923-nav6"></script>
+<script src="/i18n.js"></script>
+<!-- ULTRAMAX SHARED NATIVE NAV END -->
+
+
+<!-- ULTRAMAX ANDROID BACK START -->
+
+<style>
+#umBackToast {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 100050;
+  transform: translateX(-50%) translateY(12px);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 11px 18px;
+  border: 1px solid rgba(155,95,255,.32);
+  border-radius: 999px;
+  background: rgba(14,12,28,.96);
+  color: #fff;
+  box-shadow: 0 14px 40px rgba(0,0,0,.45);
+  font-family: Inter, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  transition: opacity .2s ease, transform .2s ease;
+  pointer-events: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html.native-app #umBackToast.show {
+  display: block;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+
+<div id="umBackToast" role="status" aria-live="polite">
+  Press back again to exit
+</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+
+  if (params.get('native') !== '1') return;
+
+  var lastBackPress = 0;
+  var toastTimer = null;
+
+  function currentPage() {
+    var page = window.location.pathname.split('/').pop();
+    return page || 'app.html';
+  }
+
+  function isHomePage() {
+    return currentPage() === 'app.html';
+  }
+
+  function showExitToast() {
+    var toast = document.getElementById('umBackToast');
+    if (!toast) return;
+
+    toast.classList.add('show');
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 1900);
+  }
+
+  function goHome() {
+    window.location.href =
+      '/app.html?native=1&fromBack=1';
+  }
+
+  function closeOpenOverlay() {
+    /*
+      Handles common visible dialogs, menus and overlays before navigating.
+      It safely does nothing when none are open.
+    */
+    var selectors = [
+      '[role="dialog"].open',
+      '[role="dialog"].show',
+      '.modal.open',
+      '.modal.show',
+      '.modal.active',
+      '.overlay.open',
+      '.overlay.show',
+      '.drawer.open',
+      '.drawer.show',
+      '.menu.open'
+    ];
+
+    var openElement = document.querySelector(selectors.join(','));
+
+    if (!openElement) return false;
+
+    var closeButton = openElement.querySelector(
+      '[data-close], .close, .modal-close, .close-button, button[aria-label="Close"]'
+    );
+
+    if (closeButton) {
+      closeButton.click();
+    } else {
+      openElement.classList.remove('open', 'show', 'active');
+    }
+
+    return true;
+  }
+
+  function installBackHandler() {
+    var AppPlugin =
+      window.Capacitor &&
+      window.Capacitor.Plugins &&
+      window.Capacitor.Plugins.App;
+
+    if (!AppPlugin || typeof AppPlugin.addListener !== 'function') {
+      console.warn('Ultra MAX: Capacitor App plugin unavailable');
+      return;
+    }
+
+    AppPlugin.addListener('backButton', function (event) {
+      if (closeOpenOverlay()) return;
+
+      if (!isHomePage()) {
+        var sameOriginReferrer = false;
+
+        try {
+          sameOriginReferrer =
+            !!document.referrer &&
+            new URL(document.referrer).origin === window.location.origin;
+        } catch (error) {}
+
+        if (event.canGoBack && sameOriginReferrer) {
+          window.history.back();
+        } else {
+          goHome();
+        }
+
+        return;
+      }
+
+      var now = Date.now();
+
+      if (now - lastBackPress < 2000) {
+        AppPlugin.exitApp();
+        return;
+      }
+
+      lastBackPress = now;
+      showExitToast();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installBackHandler);
+  } else {
+    installBackHandler();
+  }
+})();
+</script>
+
+<!-- ULTRAMAX ANDROID BACK END -->
+
+
+<!-- ULTRAMAX CHANGELOG APP VIEW START -->
+
+<style>
+.um-changelog-app-header {
+  display: none;
+}
+
+html.native-app body {
+  padding-top:
+    calc(62px + env(safe-area-inset-top));
+  padding-bottom:
+    calc(96px + env(safe-area-inset-bottom));
+}
+
+html.native-app .changelog-page-nav {
+  display: none !important;
+}
+
+html.native-app #cursorGlow {
+  display: none;
+}
+
+html.native-app .particle:nth-child(n+21) {
+  display: none;
+}
+
+html.native-app .um-changelog-app-header {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99990;
+  min-height:
+    calc(62px + env(safe-area-inset-top));
+  padding:
+    calc(8px + env(safe-area-inset-top))
+    14px
+    8px;
+  align-items: center;
+  gap: 12px;
+  background: rgba(8,8,16,.97);
+  border-bottom: 1px solid rgba(155,95,255,.18);
+  box-shadow: 0 12px 34px rgba(0,0,0,.38);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.um-changelog-back {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(155,95,255,.28);
+  border-radius: 14px;
+  background: rgba(255,255,255,.045);
+  color: #fff;
+  text-decoration: none;
+  font-size: 22px;
+}
+
+html.native-app .um-changelog-back {
+  display: none !important;
+}
+
+.um-changelog-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.um-changelog-eyebrow {
+  color: var(--violet2);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.um-changelog-title {
+  margin-top: 2px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+html.native-app .hero {
+  padding: 30px 18px 20px;
+}
+
+html.native-app .hero-orb {
+  width: 360px;
+  height: 260px;
+  filter: blur(48px);
+}
+
+html.native-app .hero-badge {
+  margin-bottom: 12px;
+  padding: 6px 13px;
+}
+
+html.native-app .hero h1 {
+  font-size: clamp(2.8rem, 15vw, 4.4rem);
+  line-height: .9;
+  margin-bottom: 12px;
+}
+
+html.native-app .hero p {
+  max-width: 340px;
+  margin: 0 auto;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+html.native-app .main {
+  max-width: 680px;
+  padding:
+    16px 14px
+    calc(20px + env(safe-area-inset-bottom));
+}
+
+html.native-app .changelog-tabs {
+  position: sticky;
+  top:
+    calc(62px + env(safe-area-inset-top));
+  z-index: 300;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px !important;
+  margin:
+    0 -2px
+    18px !important;
+  padding: 10px 2px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(8,8,16,.99),
+      rgba(8,8,16,.94)
+    );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+html.native-app .changelog-tabs button {
+  min-height: 46px;
+  width: 100%;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  font-size: 12px !important;
+}
+
+html.native-app .timeline {
+  gap: 14px;
+}
+
+html.native-app .version-block {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.045),
+      rgba(255,255,255,.018)
+    );
+  box-shadow: 0 16px 42px rgba(0,0,0,.20);
+}
+
+html.native-app .version-block::before {
+  display: none;
+}
+
+html.native-app .version-left {
+  width: auto;
+  min-width: 58px;
+  padding: 1px 0 0;
+  text-align: left;
+}
+
+html.native-app .version-num {
+  font-size: 1.05rem;
+}
+
+html.native-app .version-date {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+html.native-app .version-dot {
+  display: none;
+}
+
+html.native-app .version-content {
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+html.native-app .version-title {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+html.native-app .version-sub {
+  margin-top: 5px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+html.native-app .changes {
+  gap: 9px;
+}
+
+html.native-app .change {
+  gap: 9px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255,255,255,.05);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+html.native-app .change:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+html.native-app .badge {
+  flex-shrink: 0;
+}
+
+@media (max-width: 390px) {
+  html.native-app .version-block {
+    grid-template-columns: 1fr;
+  }
+
+  html.native-app .version-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  html.native-app .version-date {
+    margin-top: 0;
+  }
+}
+</style>
+
+<header class="um-changelog-app-header">
+  <a
+    href="/app.html?native=1"
+    class="um-changelog-back"
+    aria-label="Back to Ultra MAX"
+  >‹</a>
+
+  <div class="um-changelog-heading">
+    <div class="um-changelog-eyebrow">Ultra MAX</div>
+    <div class="um-changelog-title">What’s New</div>
+  </div>
+</header>
+
+<!-- ULTRAMAX CHANGELOG APP VIEW END -->
+
+</body>
+</html>

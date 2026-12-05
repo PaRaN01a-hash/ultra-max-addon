@@ -1,47 +1,24 @@
 # Secrets
 .env
-.env.*
-!.env.example
 
-# Runtime data
-configs.json
+# Persisted runtime data — docker-compose.yml uses a named volume for the
+# actual running container's /data, so nothing here ever gets written to
+# by the app itself. These seed files are kept tracked so a fresh clone
+# has valid starting state; everything else under data/ stays ignored in
+# case you ever switch to a bind mount instead.
+data/*
+!data/.gitkeep
+!data/configs.json
+!data/shares.json
 
-# Node
+# Dependencies
 node_modules/
 
-# Logs
-*.log
-webhook.log
-
-# Backups (matches the *.backup-YYYYMMDD-HHMMSS / *.before-<feature> / *.milestone
-# naming conventions used by editors and manual snapshots in this repo)
+# Backup/scratch files
 *.bak
 *.bak.*
-*.backup
 *.backup-*
-*.before-*
-*.milestone
-*.broken
-*.GOLDEN*
-*.tar.gz
-archive-backups/
-old-dev-backups-*/
 
-# Generated exports
-*.json
-!package.json
-!package-lock.json
-
-# Dev-only files
-index-dev.js
-configure-dev.html
-configure-v2.html
-collections-builder.html
-check-ultramax.sh
-deploy-ultramax.sh
-rollback-ultramax.sh
-
-# OS/editor
-.DS_Store
-Thumbs.db
-.vscode/
+# Logs
+logs/
+*.log
