@@ -3,30 +3,36 @@ const { traktToMetas } = require("./metadata-service");
 const axios = require('axios');
 const { mutateAccount, MUTATION_REASONS = { OAUTH_INTEGRATION: "oauth-integration" } } = require("../utils/config-store");
 
-// In-memory blacklist for permanently failed refresh tokens
-// Key: userToken, Value: timestamp when blacklisted (24h expiry)
+const crypto = require("crypto");
 const _traktRefreshBlacklist = new Map();
-const BLACKLIST_TTL = 24 * 60 * 60 * 1000; // 24 hours
+const refreshInflight = new Map();
+const BLACKLIST_TTL = 24 * 60 * 60 * 1000;
+const LIMIT = 2048;
 
-async function refreshTraktToken(userToken, config) {
-  if(!config.traktRefreshToken) return null;
+function refreshTraktToken(userToken, config) {
+  if (!config.traktRefreshToken) return Promise.resolve(null);
+  const identity = crypto.createHash("sha256").update(JSON.stringify([userToken, config.traktRefreshToken])).digest("hex");
+  const until = _traktRefreshBlacklist.get(identity);
+  if (until > Date.now()) return Promise.resolve(null);
+  _traktRefreshBlacklist.delete(identity);
+  if (refreshInflight.has(identity)) return refreshInflight.get(identity);
+  const task = performRefresh(userToken, config, identity).finally(() => refreshInflight.delete(identity));
+  refreshInflight.set(identity, task);
+  return task;
+}
 
-  // Skip tokens that recently failed with a permanent error (400)
-  const blacklistedAt = _traktRefreshBlacklist.get(userToken);
-  if(blacklistedAt && Date.now() - blacklistedAt < BLACKLIST_TTL) {
-    return null;
-  }
-
+async function performRefresh(userToken, config, identity) {
   try {
     const res = await axios.post('https://auth.trakt.tv/oauth/token', {
       refresh_token: config.traktRefreshToken,
       client_id: process.env.TRAKT_CLIENT_ID,
       client_secret: process.env.TRAKT_CLIENT_SECRET,
       grant_type: 'refresh_token'
-    }, { headers: { 'Content-Type': 'application/json' } });
+    }, { timeout: 10000, headers: { 'Content-Type': 'application/json' } });
     const data = res.data;
     if(!data.access_token) return null;
     await mutateAccount(userToken, account => {
+      if (account.traktRefreshToken !== config.traktRefreshToken) return;
       account.traktAccessToken = data.access_token;
       account.traktRefreshToken = data.refresh_token;
       account.traktTokenExpiry = Date.now() + (data.expires_in * 1000);
@@ -38,7 +44,8 @@ async function refreshTraktToken(userToken, config) {
     const status = e.response && e.response.status;
     if(status === 400 || status === 401) {
       // Permanent failure — blacklist this token for 24h to stop retry spam
-      _traktRefreshBlacklist.set(userToken, Date.now());
+      if (_traktRefreshBlacklist.size >= LIMIT) _traktRefreshBlacklist.delete(_traktRefreshBlacklist.keys().next().value);
+      _traktRefreshBlacklist.set(identity, Date.now() + BLACKLIST_TTL);
       console.error('[Trakt] Refresh permanently failed — blacklisted 24h');
     } else {
       console.error('[Trakt] Refresh failed');

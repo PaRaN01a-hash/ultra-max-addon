@@ -60,3 +60,18 @@ test("main manifest still supports catalog-only installs",async()=>{
  assert.equal(stream(await manifest(handleMainManifest,configWith())),null);
  assert.deepEqual(stream(await manifest(handleMainManifest,configWith({streamAddons:["https://example.test/manifest.json"]}))),movieSeries);
 });
+
+
+for (const [label, handler] of [["Nuvio", handleNuvioManifest], ["Stremio", handleMainManifest]]) {
+ test(label + " declares reserved search catalogs once with required search input", async () => {
+  const config = configWith({catalogs:["search_movies","search_series"]});
+  const m = await manifest(handler, config);
+  for (const [type, id] of [["movie","search_movies"],["series","search_series"]]) {
+   const rows = m.catalogs.filter(c => c.type === type && c.id === id);
+   assert.equal(rows.length, 1);
+   assert.ok(rows[0].extra.some(e => e.name === "search" && e.isRequired === true));
+  }
+  const disabled = await manifest(handler, {...config, searchEnabled:false});
+  assert.equal(disabled.catalogs.some(c => ["search_movies","search_series"].includes(c.id)), false);
+ });
+}

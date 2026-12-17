@@ -1,6 +1,6 @@
 {
   "name": "stremio-catalog-addon",
-  "version": "8.1.6",
+  "version": "8.1.7",
   "main": "index.js",
   "scripts": {
     "test": "node --test test/*.test.js"

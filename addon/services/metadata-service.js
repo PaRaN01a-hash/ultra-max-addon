@@ -456,6 +456,56 @@ async function filterMetasByMaxRating(
   return checked.filter(Boolean);
 }
 
+// Per-credential cooldown and single initial probe prevent rejected-key fanout.
+const omdbHealth = new Map();
+const OMDB_COOLDOWN_MS = 60 * 60 * 1000;
+const OMDB_HEALTH_LIMIT = 2048;
+
+async function omdbPoster(key, imdbId) {
+  const identity = credentialScope(key);
+  let state = omdbHealth.get(identity);
+  if (!state || state.until <= Date.now()) {
+    if (omdbHealth.size >= OMDB_HEALTH_LIMIT) {
+      const evict = [...omdbHealth].find(([, value]) => !value.probe);
+      if (!evict) return null;
+      omdbHealth.delete(evict[0]);
+    }
+    state = { until: Infinity, valid: false, probe: null };
+    omdbHealth.set(identity, state);
+  }
+  async function lookup() {
+    try {
+      const data = await fetchCached(`https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(key)}`);
+      if (/invalid api key|no api key|request limit reached/i.test(data?.Error || "")) {
+        state.valid = false;
+        state.until = Date.now() + OMDB_COOLDOWN_MS;
+        return null;
+      }
+      if (state.until === Infinity) {
+        state.valid = true;
+        state.until = Date.now() + OMDB_COOLDOWN_MS;
+      }
+      return data?.Poster && data.Poster !== "N/A" ? data.Poster : null;
+    } catch (error) {
+      const status = error?.response?.status;
+      if ([401, 403, 429].includes(status) || state.until === Infinity) {
+        state.valid = false;
+        state.until = Date.now() + ([401, 403, 429].includes(status) ? OMDB_COOLDOWN_MS : 30000);
+        console.log("OMDb poster fallback: credential temporarily paused", status || "network error");
+      }
+      return null;
+    }
+  }
+  if (state.probe) {
+    await state.probe;
+    return state.valid ? lookup() : null;
+  }
+  if (state.until !== Infinity) return state.valid ? lookup() : null;
+  state.probe = lookup();
+  try { return await state.probe; }
+  finally { state.probe = null; }
+}
+
 async function getBestPoster({ type, tmdbId, imdbId, tmdbPosterPath, fanartKey = null, omdbKey = null }) {
   const tmdbPoster = tmdbPosterPath ? `https://image.tmdb.org/t/p/w500${tmdbPosterPath}` : null;
 
@@ -475,12 +525,8 @@ async function getBestPoster({ type, tmdbId, imdbId, tmdbPosterPath, fanartKey =
   }
 
   if (omdbKey && imdbId) {
-    try {
-      const data = await fetchCached(`https://www.omdbapi.com/?i=${imdbId}&apikey=${omdbKey}`);
-      if (data && data.Poster && data.Poster !== "N/A") return data.Poster;
-    } catch(e) {
-      console.log("OMDb poster fallback:", e.message);
-    }
+    const poster = await omdbPoster(omdbKey, imdbId);
+    if (poster) return poster;
   }
 
   return tmdbPoster;

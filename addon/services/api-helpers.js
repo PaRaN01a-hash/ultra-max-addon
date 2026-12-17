@@ -69,12 +69,24 @@ function enqueueTmdb(task) {
   });
 }
 
+const tmdbAuthCooldown = new Map();
+const TMDB_AUTH_TTL = 5 * 60 * 1000;
+
 async function tmdbGetWithRetry(url) {
+  const key = new URL(url).searchParams.get("api_key");
+  const identity = key ? crypto.createHash("sha256").update(key).digest("hex") : null;
   for (let attempt = 0; ; attempt++) {
+    if (identity && tmdbAuthCooldown.get(identity) > Date.now()) {
+      throw Object.assign(new Error("TMDB credential temporarily paused"), { response: { status: 401 } });
+    }
     try {
       return await axios.get(url, { timeout: 5000 });
     } catch (error) {
       const status = error?.response?.status;
+      if (identity && status === 401) {
+        if (tmdbAuthCooldown.size >= 2048) tmdbAuthCooldown.delete(tmdbAuthCooldown.keys().next().value);
+        tmdbAuthCooldown.set(identity, Date.now() + TMDB_AUTH_TTL);
+      }
       if (status !== 429 || attempt >= TMDB_MAX_RETRIES) throw error;
 
       const retryAfterHeader = Number(error.response.headers?.["retry-after"]);
@@ -82,7 +94,7 @@ async function tmdbGetWithRetry(url) {
         ? retryAfterHeader * 1000
         : TMDB_BASE_BACKOFF_MS * Math.pow(2, attempt);
 
-      await delay(backoff);
+      await delay(Math.min(backoff, 10000));
     }
   }
 }

@@ -377,7 +377,7 @@ async function handleNuvioManifest(req, res, deps) {
 
   const catalogs = localizeCatalogs(
     buildCatalogsFromIds(
-      visibleCatalogIds,
+      visibleCatalogIds.filter(id => !["search_movies", "search_series"].includes(id)),
       effectiveHiddenCatalogIds,
       QUICK_PICK_CATALOGS,
       CATALOG_DEFS,
@@ -557,7 +557,7 @@ function buildMainManifestObject(config, token, profileId, deps) {
 
   const primaryCatalogs = localizeCatalogs(
     buildCatalogsFromIds(
-      mainCatalogIds,
+      mainCatalogIds.filter(id => !["search_movies", "search_series"].includes(id)),
       config.hiddenCatalogs || [],
       QUICK_PICK_CATALOGS,
       CATALOG_DEFS,

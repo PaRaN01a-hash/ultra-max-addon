@@ -293,13 +293,22 @@ No markdown. No explanation.
 // Raw Gemini call shared by every AI-row flavour: sends the prompt, expects
 // strict JSON back, returns cleaned {title,year} items. Throws on any
 // non-2xx response or unparsable output — callers decide their own fallback.
+const geminiCooldown = new Map();
+const GEMINI_AUTH_COOLDOWN_MS = 60 * 60 * 1000;
+const GEMINI_COOLDOWN_LIMIT = 2048;
+
 async function callGemini(prompt, googleAiKey) {
+  const identity = crypto.createHash("sha256").update(String(googleAiKey)).digest("hex");
+  const until = geminiCooldown.get(identity);
+  if (until > Date.now()) throw new Error("Gemini credential temporarily paused");
+  geminiCooldown.delete(identity);
   const url =
     "https://generativelanguage.googleapis.com/v1beta/models/" +
     `${GEMINI_MODEL}:generateContent`;
 
   const response = await fetch(url, {
     method: "POST",
+    signal: AbortSignal.timeout(15000),
     headers: {
       "Content-Type": "application/json",
       "x-goog-api-key": googleAiKey
@@ -315,9 +324,15 @@ async function callGemini(prompt, googleAiKey) {
 
   if (!response.ok) {
     const errorBody = await response.text().catch(() => "");
-    throw new Error(
-      `Gemini request failed: status=${response.status} body=${errorBody.slice(0, 500)}`
-    );
+    const invalidKey = response.status === 401 || response.status === 403 ||
+      (response.status === 400 && /API_KEY_INVALID|API key not valid|ACCOUNT_STATE_INVALID/i.test(errorBody));
+    if (invalidKey || response.status === 429 || response.status === 503) {
+      if (geminiCooldown.size >= GEMINI_COOLDOWN_LIMIT) {
+        geminiCooldown.delete(geminiCooldown.keys().next().value);
+      }
+      geminiCooldown.set(identity, Date.now() + (invalidKey ? GEMINI_AUTH_COOLDOWN_MS : 60000));
+    }
+    throw new Error(`Gemini request failed: status=${response.status}`);
   }
 
   const data = await response.json();
@@ -619,6 +634,7 @@ async function tmdbResolveAiItems(
 }
 
 module.exports = {
+  callGemini,
   geminiAiRecommendations,
   geminiAnimeAnilistRecommendations,
   tmdbResolveAiItems,

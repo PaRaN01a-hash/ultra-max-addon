@@ -181,3 +181,193 @@ test("base metadata handler hydrates direct tmdb ids without an IMDb lookup", as
   assert.equal(result.meta.releaseInfo, "2023");
   assert.equal(calls.some(url => url.includes("/find/")), false);
 });
+
+test("movie title search ignores a mismatched actor returned by TMDB", async (t) => {
+  const apiHelpersPath = require.resolve("../services/api-helpers");
+  const searchServicePath = require.resolve("../services/search-service");
+  const originalApiHelpers = require(apiHelpersPath);
+  const originalFetch = global.fetch;
+  let unrelatedCreditCalls = 0;
+
+  require.cache[apiHelpersPath].exports = {
+    ...originalApiHelpers,
+    fetchCached: async url => {
+      const value = String(url);
+      if (value.includes("/search/person")) {
+        return {
+          results: [{
+            id: 935433,
+            name: "Timothy Treadwell",
+            known_for_department: "Acting",
+            popularity: 0.26
+          }]
+        };
+      }
+      if (value.includes("/person/935433/movie_credits")) {
+        unrelatedCreditCalls++;
+        return { cast: [{ id: 999, title: "Grizzly Man" }] };
+      }
+      throw new Error(`Unexpected fetchCached URL in test: ${value}`);
+    }
+  };
+
+  delete require.cache[searchServicePath];
+  const { handleSearch } = require(searchServicePath);
+
+  global.fetch = async url => {
+    const value = String(url);
+    if (value.includes("api.themoviedb.org/3/search/movie")) {
+      return response({
+        results: [{
+          id: 360920,
+          title: "The Grinch",
+          poster_path: "/poster.jpg",
+          release_date: "2018-11-09",
+          vote_count: 10,
+          overview: "Christmas film"
+        }]
+      });
+    }
+    if (value.includes("v3-cinemeta.strem.io")) {
+      return response({ metas: [] });
+    }
+    throw new Error(`Unexpected fetch URL in test: ${value}`);
+  };
+
+  t.after(() => {
+    global.fetch = originalFetch;
+    require.cache[apiHelpersPath].exports = originalApiHelpers;
+    delete require.cache[searchServicePath];
+  });
+
+  const result = await handleSearch({
+    catalogId: "search_movies",
+    type: "movie",
+    extra: { search: "the grinch" },
+    mdbKey: null,
+    filterLang: true,
+    language: "en-US",
+    rpdbKey: null,
+    tpKey: null,
+    traktUser: null,
+    excludeUnreleased: false,
+    maxRating: null,
+    includeAdult: false,
+    customCatalogs: [],
+    googleAiKey: null,
+    fanartKey: null,
+    omdbKey: null,
+    digitalReleaseOnly: false,
+    TMDB_KEY: "test-key",
+    resultsToMetas: async rows => rows.map(row => ({
+      id: `tmdb:${row.id}`,
+      type: "movie",
+      name: row.title
+    })),
+    handleCatalog: async () => ({ metas: [] }),
+    deps: {}
+  });
+
+  assert.equal(unrelatedCreditCalls, 0);
+  assert.deepEqual(result.metas, [{
+    id: "tmdb:360920",
+    type: "movie",
+    name: "The Grinch"
+  }]);
+});
+
+
+test("exact title wins over identically named actor with unrelated credits", async (t) => {
+  const apiHelpersPath = require.resolve("../services/api-helpers");
+  const searchServicePath = require.resolve("../services/search-service");
+  const originalApiHelpers = require(apiHelpersPath);
+  const originalFetch = global.fetch;
+  let unrelatedCreditCalls = 0;
+
+  require.cache[apiHelpersPath].exports = {
+    ...originalApiHelpers,
+    fetchCached: async url => {
+      const value = String(url);
+      if (value.includes("/search/person")) {
+        return {
+          results: [{
+            id: 935433,
+            name: "The Grinch",
+            known_for_department: "Acting",
+            popularity: 0.26
+          }]
+        };
+      }
+      if (value.includes("/person/935433/movie_credits")) {
+        unrelatedCreditCalls++;
+        return { cast: [{ id: 999, title: "Grizzly Man" }] };
+      }
+      throw new Error(`Unexpected fetchCached URL in test: ${value}`);
+    }
+  };
+
+  delete require.cache[searchServicePath];
+  const { handleSearch } = require(searchServicePath);
+
+  global.fetch = async url => {
+    const value = String(url);
+    if (value.includes("api.themoviedb.org/3/search/movie")) {
+      return response({
+        results: [{
+          id: 360920,
+          title: "The Grinch",
+          poster_path: "/poster.jpg",
+          release_date: "2018-11-09",
+          vote_count: 10,
+          overview: "Christmas film"
+        }]
+      });
+    }
+    if (value.includes("v3-cinemeta.strem.io")) {
+      return response({ metas: [] });
+    }
+    throw new Error(`Unexpected fetch URL in test: ${value}`);
+  };
+
+  t.after(() => {
+    global.fetch = originalFetch;
+    require.cache[apiHelpersPath].exports = originalApiHelpers;
+    delete require.cache[searchServicePath];
+  });
+
+  const result = await handleSearch({
+    catalogId: "search_movies",
+    type: "movie",
+    extra: { search: "the grinch" },
+    mdbKey: null,
+    filterLang: true,
+    language: "en-US",
+    rpdbKey: null,
+    tpKey: null,
+    traktUser: null,
+    excludeUnreleased: false,
+    maxRating: null,
+    includeAdult: false,
+    customCatalogs: [],
+    googleAiKey: null,
+    fanartKey: null,
+    omdbKey: null,
+    digitalReleaseOnly: false,
+    TMDB_KEY: "test-key",
+    resultsToMetas: async rows => rows.map(row => ({
+      id: `tmdb:${row.id}`,
+      type: "movie",
+      name: row.title
+    })),
+    handleCatalog: async () => ({ metas: [] }),
+    deps: {}
+  });
+
+  assert.equal(unrelatedCreditCalls, 0);
+  assert.deepEqual(result.metas, [{
+    id: "tmdb:360920",
+    type: "movie",
+    name: "The Grinch"
+  }]);
+});
+
