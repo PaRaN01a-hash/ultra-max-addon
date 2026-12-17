@@ -634,6 +634,7 @@ async function tmdbResolveAiItems(
 }
 
 module.exports = {
+  callGemini,
   geminiAiRecommendations,
   geminiAnimeAnilistRecommendations,
   tmdbResolveAiItems,
