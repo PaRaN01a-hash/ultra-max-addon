@@ -212,6 +212,7 @@ if (shouldUseSemanticSearch) {
  * search intent.
  */
 // ACTOR SEARCH
+let prefetchedTitleData = null;
 
 if (q.includes(" ")) {
   try {
@@ -236,10 +237,32 @@ console.log(
       person &&
       normalizePersonName(person.name) === normalizePersonName(q);
 
+    let exactTitleMatch = false;
+    if (personNameMatchesQuery && person.known_for_department === "Acting") {
+      // TMDB can list a character or namesake as a person (e.g. The Grinch).
+      // A matching film/series title takes priority over that filmography.
+      try {
+        const response = await fetch(
+          `https://api.themoviedb.org/3/search/${tmdbType}?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}&page=1&language=${language}`,
+          { signal: AbortSignal.timeout(3000) }
+        );
+        if (response.ok) {
+          prefetchedTitleData = await response.json();
+          exactTitleMatch = (prefetchedTitleData?.results || []).some(item =>
+            [item.title, item.name, item.original_title, item.original_name]
+              .some(title => title && normalizePersonName(title) === normalizePersonName(q))
+          );
+        }
+      } catch (error) {
+        console.warn("ACTOR TITLE CHECK FAILED:", error.message);
+      }
+    }
+
     if (
       person &&
       person.known_for_department === "Acting" &&
-      personNameMatchesQuery
+      personNameMatchesQuery &&
+      !exactTitleMatch
     ) {
       console.log("ACTOR SEARCH:", person.name, person.id, "type:", type);
 
@@ -420,7 +443,7 @@ if (genreCatalogs[genreKey]) {
 if (q) {
 const cinemetaType = type === "series" ? "series" : "movie";
 const [tmdbResp, cinemetaResp] = await Promise.allSettled([
-  fetch(
+  prefetchedTitleData ? Promise.resolve({ json: async () => prefetchedTitleData }) : fetch(
     `https://api.themoviedb.org/3/search/${tmdbType}?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}&page=1&language=${language}`,
     { signal: AbortSignal.timeout(3000) }
   ),
