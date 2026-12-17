@@ -1,4 +1,4 @@
-# Ultra MAX — Public source 8.1.6
+# Ultra MAX — Public source 8.1.7
 
 **Ultra MAX is a free, customisable discovery, catalog and metadata addon for Nuvio and Stremio.** This repository contains the tested public-compatible Ultra MAX source release and historical issue tracker. The canonical Docker self-host repository is [UltraMax](https://github.com/PaRaN01a-hash/UltraMax). The hosted deployment includes additional private operational integrations and its exact runtime tree is not mirrored here.
 
@@ -6,13 +6,13 @@ If you do not want to run your own instance, the maintained hosted service is at
 
 ## Current public source release
 
-- Version: **8.1.6**
+- Version: **8.1.7**
 - Updated: **5 December 2026**
 - Runtime: Node 20 + Docker
 - Persistence: local `/data` volume by default
 - Clients: Nuvio and Stremio
 
-This portable 8.1.6 release includes the manifest capability fix for issue #30, updated provider and metadata handling, stream formatting, and the Arvio collection API. It retains the self-host setup UI and portable account/recovery adapters from the previous edition; hosted-only account, artwork-animation and operational services are not included.
+This portable 8.1.7 release adds search corrections, season zero specials, Portuguese (Portugal) metadata selection and provider resilience improvements. It also includes the manifest capability fix for issue #30, updated provider and metadata handling, stream formatting, and the Arvio collection API. It retains the self-host setup UI and portable account/recovery adapters from the previous edition; hosted-only account, artwork-animation and operational services are not included.
 
 ## Included
 
@@ -34,7 +34,7 @@ Large poster/badge artwork is loaded from the public Ultra MAX asset host rather
 
 ## Repository layout
 
-From 8.1.6, the source uses the portable layout: backend in `addon/`, web assets in `web/`, and Docker configuration at the repository root. Older source remains available in Git history.
+From 8.1.7, the source uses the portable layout: backend in `addon/`, web assets in `web/`, and Docker configuration at the repository root. Older source remains available in Git history.
 
 ## Requirements
 
