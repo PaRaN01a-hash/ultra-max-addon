@@ -19,7 +19,7 @@ const HOME_TUNER_SAMPLE_LIMIT = 16;
 const HOME_TUNER_SAMPLE_SIZE = 24;
 const HOME_TUNER_CACHE_MS = 5 * 60 * 1000;
 const COLLECTIONS_SCHEMA_VERSION = 2;
-const SAFE_LANGUAGES = new Set(['en-US','he-IL','hu-HU','es-ES','es-MX','fr-FR','de-DE','it-IT','pt-BR','nl-NL','sv-SE','pl-PL','tr-TR','ar-SA']);
+const SAFE_LANGUAGES = new Set(['en-US','he-IL','hu-HU','es-ES','es-MX','fr-FR','de-DE','it-IT','pt-BR','pt-PT','nl-NL','sv-SE','pl-PL','tr-TR','ar-SA']);
 const INSTALL_SENSITIVE_KEYS = new Set(['excludeUnreleased','animeFilter','indianCinemaFilter']);
 const SAFE_SETTING_KEYS = new Set([
   'digitalReleaseOnly',
