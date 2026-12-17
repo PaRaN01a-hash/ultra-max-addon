@@ -52,7 +52,7 @@ app.use(async (req, res, next) => {
       catalogs: [
         ...QUICK_PICK_CATALOGS,
         ...buildManifestCatalogs(
-  staticIds,
+  staticIds.filter(id => !["search_movie", "search_movies", "search_series"].includes(id)),
   CATALOG_DEFS
 ),
         ...DYNAMIC_CATALOGS.map(c => ({ type: c.type, id: c.id, name: c.name, extra: [{ name:"tmdbId", isRequired: true }] })),
@@ -76,7 +76,7 @@ app.use(async (req, res, next) => {
       let extra = {};
       if (extraStr) { try { extra = JSON.parse(decodeURIComponent(extraStr)); } catch { decodeURIComponent(extraStr).split("&").forEach(p => { const [k,v] = p.split("="); if(k && v) extra[k]=decodeURIComponent(v); }); } }
         handleCatalogService(
-  id,
+  id === "search_movie" ? "search_movies" : id,
   type,
   extra,
   MDBLIST_KEY,    // server-owned public MDBList key
